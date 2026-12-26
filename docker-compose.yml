@@ -1,0 +1,24 @@
+services:
+  pullout:
+    build: .
+    container_name: pullout
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      - DOWNLOAD_DIR=/app/downloads
+    volumes:
+      - pullout_downloads:/app/downloads
+      # Optional: mount a Netscape cookies.txt for authenticated/age-restricted sites
+      # - ./cookies.txt:/app/cookies.txt:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  pullout_downloads:
